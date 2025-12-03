@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+{% block content %}
+{% include "cards_kpis.html" %}
+
+{% include "tab_tiles.html" %}
+
+<h4 class="mb-3">Listings Dashboard</h4>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Average Rent by City (Basic)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="avgRentCityChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Rent Price Distribution by City (NTILE)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="rentQuartileChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-4">
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Average Rental Yield by City (Subquery)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="rentalYieldChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const l1Cities = {{ l1_cities | tojson }};
+  const l1AvgRent = {{ l1_avg_rent | tojson }};
+
+  const rqCities = {{ rq_cities | tojson }};
+  const rqDatasets = {{ rq_datasets | tojson }};
+
+  const ryCities = {{ ry_cities | tojson }};
+  const ryValues = {{ ry_values | tojson }};
+
+  // Basic: avg rent by city
+  new Chart(document.getElementById('avgRentCityChart'), {
+    type: 'line',
+    data: {
+      labels: l1Cities,
+      datasets: [{ label: 'Avg Rent', data: l1AvgRent }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { title: { display: true, text: 'Average Rent' } }
+      }
+    }
+  });
+
+  // Advanced: quartiles stacked bar
+  new Chart(document.getElementById('rentQuartileChart'), {
+    type: 'bar',
+    data: {
+      labels: rqCities,
+      datasets: rqDatasets.map(ds => ({ ...ds, stack: 'quartiles' }))
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { stacked: true },
+        y: { stacked: true, title: { display: true, text: 'Number of Listings' } }
+      }
+    }
+  });
+
+  // Advanced: rental yield
+  new Chart(document.getElementById('rentalYieldChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ryCities,
+      datasets: [{ label: 'Avg Rental Yield (%)', data: ryValues }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { title: { display: true, text: 'Yield (%)' } }
+      }
+    }
+  });
+</script>
+{% endblock %}

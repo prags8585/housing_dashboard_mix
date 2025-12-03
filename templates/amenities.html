@@ -1,0 +1,101 @@
+
+{% extends "base.html" %}
+{% block content %}
+{% include "cards_kpis.html" %}
+
+<h4 class="mb-3">Amenities Dashboard</h4>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Properties per Amenity (Basic)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="basicAmenityChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Amenity Popularity Rank (CTE + Window)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="rankAmenityChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-4">
+  <div class="col-xl-10">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Top Amenity Co-occurrence Pairs (Self-Join)</h5>
+      </div>
+      <div class="card-body table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Amenity 1</th>
+              <th>Amenity 2</th>
+              <th>Co-occurrence Count</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in cooccurrence_pairs %}
+            <tr>
+              <td>{{ row.amenity_1 }}</td>
+              <td>{{ row.amenity_2 }}</td>
+              <td>{{ row.cooccurrence_count }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const a1Labels = {{ a1_labels | tojson }};
+  const a1Counts = {{ a1_counts | tojson }};
+
+  const a2Labels = {{ a2_labels | tojson }};
+  const a2Ranks = {{ a2_ranks | tojson }};
+
+  // Basic: count per amenity
+  new Chart(document.getElementById('basicAmenityChart'), {
+    type: 'bar',
+    data: {
+      labels: a1Labels,
+      datasets: [{ label: 'Properties with Amenity', data: a1Counts }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'Count' } }
+      }
+    }
+  });
+
+  // Advanced: popularity rank per amenity
+  new Chart(document.getElementById('rankAmenityChart'), {
+    type: 'bar',
+    data: {
+      labels: a2Labels,
+      datasets: [{ label: 'Popularity Rank (1 = Most Common)', data: a2Ranks }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'Rank' }, reverse: false }
+      }
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,109 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+{% include "tab_tiles.html" %}
+
+<h4 class="mb-3">Property Dashboard</h4>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Average Size by BHK (Basic)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="avgSizeBhkChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Average Rent by Property Age Band (CTE)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="ageBandChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-4">
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Amenity Richness Clustering (K-Means)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="amenityRichChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const p1Bhk = {{ p1_bhk | tojson }};
+  const p1AvgSize = {{ p1_avg_size | tojson }};
+
+  const p2Labels = {{ p2_labels | tojson }};
+  const p2AvgRent = {{ p2_avg_rent | tojson }};
+  const p2Counts = {{ p2_counts | tojson }};
+
+  const p3Labels = {{ p3_labels | tojson }};
+  const p3AvgRent = {{ p3_avg_rent | tojson }};
+  const p3Counts = {{ p3_counts | tojson }};
+
+  // Basic: avg size by BHK
+  new Chart(document.getElementById('avgSizeBhkChart'), {
+    type: 'bar',
+    data: {
+      labels: p1Bhk,
+      datasets: [{ label: 'Avg Size (sqft)', data: p1AvgSize }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'BHK' } },
+        y: { title: { display: true, text: 'Avg Size (sqft)' } }
+      }
+    }
+  });
+
+  // Advanced: age band
+  new Chart(document.getElementById('ageBandChart'), {
+    type: 'line',
+    data: {
+      labels: p2Labels,
+      datasets: [
+        { label: 'Avg Rent', data: p2AvgRent, yAxisID: 'y' },
+        { label: 'Property Count', data: p2Counts, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'Age Band' } },
+        y: { position: 'left', title: { display: true, text: 'Avg Rent' } },
+        y1:{ position: 'right', title: { display: true, text: 'Count' }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+
+  // Advanced: amenity richness (pie chart using listing counts)
+  new Chart(document.getElementById('amenityRichChart'), {
+    type: 'pie',
+    data: {
+      labels: p3Labels,
+      datasets: [{
+        label: 'Listing Count',
+        data: p3Counts
+      }]
+    },
+    options: {
+      responsive: true
+    }
+  });
+</script>
+{% endblock %}

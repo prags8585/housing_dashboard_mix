@@ -1,0 +1,107 @@
+
+{% extends "base.html" %}
+{% block content %}
+{% include "cards_kpis.html" %}
+
+<h4 class="mb-3">Location Dashboard</h4>
+
+<div class="row g-4">
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Average Rent by Zone (Basic)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="avgRentZoneChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-6">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Average Rent by City vs Overall (CTE + Rank)</h5>
+      </div>
+      <div class="card-body">
+        <canvas id="cityAvgRentChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mt-4">
+  <div class="col-xl-10">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-white">
+        <h5 class="mb-0">Top 5 Localities per City by Avg Rent (Window)</h5>
+      </div>
+      <div class="card-body table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>City</th>
+              <th>Rank</th>
+              <th>Locality</th>
+              <th>Avg Rent</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in top_localities %}
+            <tr>
+              <td>{{ row.City }}</td>
+              <td>{{ row.rent_rank }}</td>
+              <td>{{ row.Area_Locality }}</td>
+              <td>{{ row.avg_rent | round(2) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const loc1Zones = {{ loc1_zones | tojson }};
+  const loc1AvgRent = {{ loc1_avg_rent | tojson }};
+
+  const loc2Cities = {{ loc2_cities | tojson }};
+  const loc2AvgRent = {{ loc2_avg_rent | tojson }};
+  const loc2Diff = {{ loc2_diff | tojson }};
+
+  // Basic: avg rent by zone
+  new Chart(document.getElementById('avgRentZoneChart'), {
+    type: 'bar',
+    data: {
+      labels: loc1Zones,
+      datasets: [{ label: 'Avg Rent', data: loc1AvgRent }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { title: { display: true, text: 'Avg Rent' } }
+      }
+    }
+  });
+
+  // Advanced: city avg vs diff from overall
+  new Chart(document.getElementById('cityAvgRentChart'), {
+    type: 'bar',
+    data: {
+      labels: loc2Cities,
+      datasets: [
+        { label: 'Avg Rent', data: loc2AvgRent, yAxisID: 'y' },
+        { label: 'Diff from Overall', data: loc2Diff, yAxisID: 'y1' }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: { title: { display: true, text: 'City' } },
+        y: { position: 'left', title: { display: true, text: 'Avg Rent' } },
+        y1:{ position: 'right', title: { display: true, text: 'Diff' }, grid: { drawOnChartArea: false } }
+      }
+    }
+  });
+</script>
+{% endblock %}
