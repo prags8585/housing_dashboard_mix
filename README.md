@@ -1,5 +1,5 @@
 
-# Housing Analytics Dashboard (Basic + Advanced SQL Mix)
+# EstateIQ (Smart Insight into property features and Market trends) 
 
 This Flask project implements a housing analytics dashboard backed by a MySQL database (`housing_schema`).
 
